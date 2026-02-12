@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Progress Tracker</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-code"></i>
+                <span>DSA Tracker</span>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-item active" data-view="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </button>
+                <button class="nav-item" data-view="questions">
+                    <i class="fa-solid fa-list-ul"></i> Questions
+                </button>
+                <button class="nav-item" data-view="add-question">
+                    <i class="fa-solid fa-plus"></i> Add Question
+                </button>
+                <button class="nav-item" data-view="settings">
+                    <i class="fa-solid fa-cog"></i> Settings / Data
+                </button>
+            </nav>
+
+            <div class="topics-section">
+                <h3>Topics</h3>
+                <div id="topics-list" class="topics-list">
+                    <!-- Topics injected here -->
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="streak-counter">
+                    <i class="fa-solid fa-fire"></i> <span id="streak-count">0</span> Day Streak
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view-section active">
+                <header class="section-header">
+                    <h1>Dashboard</h1>
+                    <div class="header-actions">
+                        <div class="progress-container">
+                            <span>Total Progress</span>
+                            <div class="progress-bar-bg">
+                                <div id="total-progress-bar" class="progress-bar-fill" style="width: 0%"></div>
+                            </div>
+                            <span id="total-progress-text">0%</span>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                        <div class="stat-info">
+                            <h3>Total</h3>
+                            <p id="stat-total">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-icon"><i class="fa-solid fa-check"></i></div>
+                        <div class="stat-info">
+                            <h3>Solved</h3>
+                            <p id="stat-solved">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+                        <div class="stat-info">
+                            <h3>Remaining</h3>
+                            <p id="stat-remaining">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card accent">
+                        <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+                        <div class="stat-info">
+                            <h3>Starred</h3>
+                            <p id="stat-starred">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Difficulty Distribution</h3>
+                        <canvas id="chart-difficulty"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Topic Breakdown</h3>
+                        <canvas id="chart-topics"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Completion Status</h3>
+                        <canvas id="chart-status"></canvas>
+                    </div>
+                    <div class="chart-card full-width">
+                        <h3>Activity Trend</h3>
+                        <canvas id="chart-trend"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Questions View -->
+            <section id="view-questions" class="view-section">
+                <header class="section-header">
+                    <h1>Questions Repository</h1>
+                    <div class="filters-bar">
+                        <div class="search-box">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" id="search-input" placeholder="Search questions...">
+                        </div>
+                        <select id="filter-difficulty">
+                            <option value="all">All Difficulties</option>
+                            <option value="Easy">Easy</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                        <select id="filter-status">
+                            <option value="all">All Status</option>
+                            <option value="done">Solved</option>
+                            <option value="todo">To Do</option>
+                        </select>
+                        <select id="filter-topic">
+                            <option value="all">All Topics</option>
+                            <!-- Populated dynamically -->
+                        </select>
+                        <button id="toggle-star-filter" class="icon-btn" title="Show Starred Only">
+                            <i class="fa-regular fa-star"></i>
+                        </button>
+                    </div>
+                </header>
+
+                <div class="table-container glass-panel">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th width="50">#</th>
+                                <th>Problem</th>
+                                <th width="100">Difficulty</th>
+                                <th width="160">Topic</th>
+                                <th width="80">Status</th>
+                                <th width="140">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="questions-list">
+                            <!-- Rows rendered here -->
+                        </tbody>
+                    </table>
+                    <div id="no-data-message" class="empty-state hidden">
+                        <i class="fa-solid fa-box-open"></i>
+                        <p>No questions found.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Question View -->
+            <section id="view-add-question" class="view-section">
+                <header class="section-header">
+                    <h1>Add New Question</h1>
+                </header>
+                
+                <div class="forms-grid">
+                    <div class="form-card glass-panel">
+                        <h3><i class="fa-solid fa-plus-circle"></i> Single Entry</h3>
+                        <form id="add-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>LeetCode No.</label>
+                                    <input type="number" id="inp-lc" required placeholder="e.g. 1">
+                                </div>
+                                <div class="form-group flex-2">
+                                    <label>Problem Name</label>
+                                    <input type="text" id="inp-name" required placeholder="Two Sum">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>URL</label>
+                                <input type="url" id="inp-link" placeholder="https://leetcode.com/...">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Difficulty</label>
+                                    <select id="inp-difficulty">
+                                        <option value="Easy">Easy</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="Hard">Hard</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Topic</label>
+                                    <input type="text" id="inp-topic" list="topics-datalist" placeholder="Array, DP...">
+                                    <datalist id="topics-datalist"></datalist>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Notes (Markdown)</label>
+                                <textarea id="inp-notes" rows="4" placeholder="# Approach..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn primary-btn">Add Question</button>
+                        </form>
+                    </div>
+
+                    <div class="form-card glass-panel">
+                        <h3><i class="fa-solid fa-file-csv"></i> Bulk Import (CSV)</h3>
+                        <p class="helper-text">Format: <code>lcNo,name,link,difficulty,topic</code></p>
+                        <textarea id="csv-input" rows="8" placeholder="1,Two Sum,url,Easy,Array&#10;2,Add Two Numbers,url,Medium,LinkedList"></textarea>
+                        <button id="btn-parse-csv" class="btn secondary-btn">Import CSV</button>
+                    </div>
+                </div>
+            </section>
+
+             <!-- Settings View -->
+             <section id="view-settings" class="view-section">
+                <header class="section-header">
+                    <h1>Data Management</h1>
+                </header>
+                <div class="settings-grid">
+                    <div class="setting-card glass-panel">
+                        <h3>Data Export/Import</h3>
+                        <div class="action-buttons">
+                            <button id="btn-export-csv" class="btn secondary-btn"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                            <button id="btn-backup-json" class="btn secondary-btn"><i class="fa-solid fa-file-code"></i> Backup JSON</button>
+                            <button id="btn-restore-json" class="btn secondary-btn"><i class="fa-solid fa-upload"></i> Restore JSON</button>
+                            <input type="file" id="file-restore-json" accept=".json" style="display: none;">
+                        </div>
+                    </div>
+                    <div class="setting-card glass-panel danger-zone">
+                        <h3>Danger Zone</h3>
+                        <button id="btn-clear-db" class="btn danger-btn"><i class="fa-solid fa-trash"></i> Reset All Data</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="notes-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2 id="modal-title">Problem Notes</h2>
+                <button class="close-modal"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="modal-markdown-preview" class="markdown-body"></div>
+                <div id="modal-editor-container" class="hidden">
+                    <div class="md-toolbar">
+                        <button type="button" class="md-btn" onclick="insertModalMd('**', '**')" title="Bold">
+                            <i class="fa-solid fa-bold"></i>
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertModalMd('*', '*')" title="Italic">
+                            <i class="fa-solid fa-italic"></i>
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertModalMd('~~', '~~')" title="Strikethrough">
+                            <i class="fa-solid fa-strikethrough"></i>
+                        </button>
+                        <div class="toolbar-divider"></div>
+                        <button type="button" class="md-btn" onclick="insertModalMd('# ', '')" title="Heading 1">
+                            <span style="font-weight: 600; font-size: 0.9rem;">h1</span>
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertModalMd('## ', '')" title="Heading 2">
+                            <span style="font-weight: 600; font-size: 0.9rem;">h2</span>
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertModalMd('### ', '')" title="Heading 3">
+                            <span style="font-weight: 600; font-size: 0.9rem;">h3</span>
+                        </button>
+                        <div class="toolbar-divider"></div>
+                        <button type="button" class="md-btn" onclick="insertModalMd('[', '](url)')" title="Link">
+                            <i class="fa-solid fa-link"></i>
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertModalMd('`', '`')" title="Inline Code">
+                            <i class="fa-solid fa-code"></i>
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertModalMd('```\\n', '\\n```')" title="Code Block">
+                            <i class="fa-solid fa-file-code"></i>
+                        </button>
+                        <div class="toolbar-divider"></div>
+                        <button type="button" class="md-btn" onclick="insertModalMd('- ', '')" title="Bullet List">
+                            <i class="fa-solid fa-list-ul"></i>
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertModalMd('1. ', '')" title="Numbered List">
+                            <i class="fa-solid fa-list-ol"></i>
+                        </button>
+                        <button type="button" class="md-btn" onclick="insertModalMd('> ', '')" title="Quote">
+                            <i class="fa-solid fa-quote-left"></i>
+                        </button>
+                    </div>
+                    <textarea id="modal-markdown-edit"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-edit-note" class="btn secondary-btn">Edit</button>
+                <button id="btn-save-note" class="btn primary-btn hidden">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
