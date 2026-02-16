@@ -245,12 +245,21 @@
                 </header>
                 <div class="settings-grid">
                     <div class="setting-card glass-panel">
-                        <h3>Data Export/Import</h3>
+                        <h3><i class="fa-solid fa-database"></i> Full Data Backup/Restore</h3>
+                        <p class="helper-text">Export or import all questions with progress, notes, starred status, and completion data.</p>
                         <div class="action-buttons">
-                            <button id="btn-export-csv" class="btn secondary-btn"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
-                            <button id="btn-backup-json" class="btn secondary-btn"><i class="fa-solid fa-file-code"></i> Backup JSON</button>
-                            <button id="btn-restore-json" class="btn secondary-btn"><i class="fa-solid fa-upload"></i> Restore JSON</button>
+                            <button id="btn-backup-json" class="btn secondary-btn"><i class="fa-solid fa-download"></i> Export Full Backup</button>
+                            <button id="btn-restore-json" class="btn secondary-btn"><i class="fa-solid fa-upload"></i> Import Full Backup</button>
                             <input type="file" id="file-restore-json" accept=".json" style="display: none;">
+                        </div>
+                    </div>
+                    <div class="setting-card glass-panel">
+                        <h3><i class="fa-solid fa-list-check"></i> Question Templates Export/Import</h3>
+                        <p class="helper-text">Export or import question details only (number, name, link, difficulty, topic) without progress data.</p>
+                        <div class="action-buttons">
+                            <button id="btn-export-templates" class="btn secondary-btn"><i class="fa-solid fa-file-export"></i> Export Templates</button>
+                            <button id="btn-import-templates" class="btn secondary-btn"><i class="fa-solid fa-file-import"></i> Import Templates</button>
+                            <input type="file" id="file-import-templates" accept=".json" style="display: none;">
                         </div>
                     </div>
                     <div class="setting-card glass-panel danger-zone">

@@ -630,21 +630,7 @@ document.getElementById('btn-clear-db').addEventListener('click', async () => {
     }
 });
 
-document.getElementById('btn-export-csv').addEventListener('click', () => {
-    // Basic CSV Logic
-    let csv = 'lcNo,name,link,difficulty,topic,done,starred\n';
-    questions.forEach(q => {
-        csv += `${q.lcNo},"${q.name}",${q.link},${q.difficulty},${q.topic},${q.done},${q.starred}\n`;
-    });
-    
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `dsa-tracker-export-${new Date().toISOString().slice(0,10)}.csv`;
-    a.click();
-});
-
+// Full Data Backup (everything)
 document.getElementById('btn-backup-json').addEventListener('click', () => {
     const json = JSON.stringify(questions, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
@@ -675,6 +661,65 @@ document.getElementById('file-restore-json').addEventListener('change', (e) => {
                 }
                 loadData();
                 showToast('Data restored successfully', 'success');
+            }
+        } catch (err) {
+            showToast('Invalid JSON file', 'error');
+        }
+    };
+    reader.readAsText(file);
+});
+
+// Question Templates Export (only basic details)
+document.getElementById('btn-export-templates').addEventListener('click', () => {
+    const templates = questions.map(q => ({
+        lcNo: q.lcNo,
+        name: q.name,
+        link: q.link,
+        difficulty: q.difficulty,
+        topic: q.topic
+    }));
+    
+    const json = JSON.stringify(templates, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dsa-questions-templates-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    showToast('Question templates exported', 'success');
+});
+
+// Question Templates Import
+document.getElementById('btn-import-templates').addEventListener('click', () => {
+    document.getElementById('file-import-templates').click();
+});
+
+document.getElementById('file-import-templates').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        try {
+            const templates = JSON.parse(e.target.result);
+            if (Array.isArray(templates)) {
+                let count = 0;
+                for (let tmpl of templates) {
+                    // Add with default progress values
+                    await dbActions.add({
+                        lcNo: tmpl.lcNo || 0,
+                        name: tmpl.name || 'Unknown',
+                        link: (tmpl.link && tmpl.link !== 'url') ? tmpl.link : '#',
+                        difficulty: tmpl.difficulty || 'Medium',
+                        topic: tmpl.topic || 'Uncategorized',
+                        notes: '',
+                        done: false,
+                        starred: false
+                    });
+                    count++;
+                }
+                loadData();
+                showToast(`Imported ${count} question templates`, 'success');
             }
         } catch (err) {
             showToast('Invalid JSON file', 'error');
